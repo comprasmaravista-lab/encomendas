@@ -331,7 +331,7 @@ body.tela{font-size:17px}
   <form id="login-form" autocomplete="on">
     <div class="eyebrow">Supermercado Maravista · Padaria</div>
     <h2>Entrar nas encomendas</h2>
-    <label>E-mail<input type="email" id="lg-email" autocomplete="username" required></label>
+    <label>Usuário<input type="text" id="lg-email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
     <label>Senha<input type="password" id="lg-pass" autocomplete="current-password" required></label>
     <div class="err" id="lg-err" role="alert"></div>
     <button class="btn btn-primary" type="submit" id="lg-btn">Entrar</button>
@@ -369,7 +369,9 @@ function fmtPhone(s){
   if(d.length===8)return d.slice(0,4)+'-'+d.slice(4);
   return s||'';
 }
-function fmtQ(i){var n=Number(i.qtd);var t=isFinite(n)?String(Math.round(n*1000)/1000).replace('.',','):String(i.qtd||'');return t+(i.un==='kg'?' kg':'')}
+function fmtQ(i){var n=Number(i.qtd);
+  if(i.un==='kg'&&isFinite(n)&&n>0&&n<1){var g=Math.round(n*1000);if(g<1000)return g+' g'}
+  var t=isFinite(n)?String(Math.round(n*1000)/1000).replace('.',','):String(i.qtd||'');return t+(i.un==='kg'?' kg':'')}
 function parseMoney(s){
   var t=String(s||'').replace(/[^\d,.-]/g,'').trim();
   if(!t)return null;
@@ -387,7 +389,7 @@ var CATALOGO=[['Coxinha','salgados'],['Bolinha de queijo','salgados'],['Kibe','s
 function slug(s){return norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,100)}
 var DEFAULT_SETOR={};CATALOGO.forEach(function(p){DEFAULT_SETOR[slug(p[0])]=p[1]});
 /* Ajustes rápidos: período do evento e limites dos avisos da conferência */
-var LIM_UN=300,LIM_KG=30,HORA_MIN='06:00',HORA_MAX='22:00';
+var LOGIN_DOMINIO='@encomendas.local',LIM_UN=300,LIM_KG=30,HORA_MIN='06:00',HORA_MAX='22:00';
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 
@@ -1085,10 +1087,11 @@ render();
     },function(e){clearTimeout(timer);S.loaded=true;S.errored=true;notice('Não foi possível ler as encomendas agora'+(e&&e.code?' ('+e.code+')':'')+'. Atualize a página.');render()}));
     render();
   }
-  var MSG={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.','auth/invalid-email':'E-mail inválido.','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos.','auth/network-request-failed':'Sem conexão com a internet.'};
+  var MSG={'auth/invalid-credential':'Usuário ou senha incorretos.','auth/wrong-password':'Usuário ou senha incorretos.','auth/user-not-found':'Usuário ou senha incorretos.','auth/invalid-email':'Usuário inválido.','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos.','auth/network-request-failed':'Sem conexão com a internet.'};
   $('#login-form').addEventListener('submit',function(e){
     e.preventDefault();var b=$('#lg-btn');b.disabled=true;$('#lg-err').textContent='';
-    auth.signInWithEmailAndPassword($('#lg-email').value.trim(),$('#lg-pass').value).catch(function(err){
+    var lg=$('#lg-email').value.trim();if(lg.indexOf('@')<0)lg=lg.toLowerCase()+LOGIN_DOMINIO;
+    auth.signInWithEmailAndPassword(lg,$('#lg-pass').value).catch(function(err){
       $('#lg-err').textContent=MSG[err.code]||('Não foi possível entrar ('+(err.code||'erro')+').')}).then(function(){b.disabled=false});
   });
   $('#btn-out').addEventListener('click',function(){auth.signOut()});
