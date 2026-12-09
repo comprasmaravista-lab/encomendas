@@ -370,8 +370,11 @@ function fmtPhone(s){
   return s||'';
 }
 function fmtQ(i){var n=Number(i.qtd);
-  if(i.un==='kg'&&isFinite(n)&&n>0&&n<1){var g=Math.round(n*1000);if(g<1000)return g+' g'}
-  var t=isFinite(n)?String(Math.round(n*1000)/1000).replace('.',','):String(i.qtd||'');return t+(i.un==='kg'?' kg':'')}
+  if(!isFinite(n))return String(i.qtd||'');
+  if(i.un==='kg'){
+    if(n>0&&n<1){var g=Math.round(n*1000);if(g<1000)return g+'g'}
+    return String(Math.round(n*1000)/1000).replace('.',',')+'kg'}
+  return String(Math.round(n*1000)/1000).replace('.',',')+'un'}
 function parseMoney(s){
   var t=String(s||'').replace(/[^\d,.-]/g,'').trim();
   if(!t)return null;
